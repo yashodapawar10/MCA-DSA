@@ -1,9 +1,9 @@
-# BST for Online Examination Result Management
+# BST using Linked List
 
 class Node:
-    def __init__(self, score):
-        self.score = score
+    def __init__(self, value):
         self.left = None
+        self.data = value
         self.right = None
 
 
@@ -12,82 +12,80 @@ class BST:
         self.root = None
         self.count = 0
 
-    # Insert node
-    def insertnode(self, score):
+    def insert(self, new_node):
         if self.root is None:
-            self.root = Node(score)
+            self.root = new_node
             self.count += 1
         else:
-            self._insert(self.root, score)
+            temp = self.root
+            while True:
+                if new_node.data < temp.data:
+                    if temp.left is None:
+                        temp.left = new_node
+                        self.count += 1
+                        return
+                    else:
+                        temp = temp.left
 
-    def _insert(self, root, score):
-        if score < root.score:
-            if root.left is None:
-                root.left = Node(score)
-                self.count += 1
-            else:
-                self._insert(root.left, score)
-
-        elif score > root.score:
-            if root.right is None:
-                root.right = Node(score)
-                self.count += 1
-            else:
-                self._insert(root.right, score)
+                else:
+                    if temp.right is None:
+                        temp.right = new_node
+                        self.count += 1
+                        return
+                    else:
+                        temp = temp.right
 
     # Display in ascending order
-    def inorder(self, root):
-        if root:
-            self.inorder(root.left)
-            print(root.score, end=" ")
-            self.inorder(root.right)
+    def inorder(self, rt):
+        if rt is None:
+            return
+        self.inorder(rt.left)
+        print(rt.data, end=" ")
+        self.inorder(rt.right)
 
     # Find lowest score
     def findmin(self):
         temp = self.root
         while temp.left:
             temp = temp.left
-        return temp.score
+        return temp.data
 
     # Find highest score
     def findmax(self):
         temp = self.root
         while temp.right:
             temp = temp.right
-        return temp.score
+        return temp.data
 
     # Count scores above 50
-    def countabove50(self, root):
-        if root is None:
+    def countabove50(self, rt):
+        if rt is None:
             return 0
 
-        count = 1 if root.score > 50 else 0
+        count = 1 if rt.data > 50 else 0
 
-        return (count +
-                self.countabove50(root.left) +
-                self.countabove50(root.right))
+        return (count + self.countabove50(rt.left)
+                + self.countabove50(rt.right))
 
     # Search a score
-    def search(self, root, key):
-        if root is None:
+    def search(self, rt, key):
+        if rt is None:
             return False
 
-        if root.score == key:
+        if rt.data == key:
             return True
-
-        if key < root.score:
-            return self.search(root.left, key)
+        elif key < rt.data:
+            return self.search(rt.left, key)
         else:
-            return self.search(root.right, key)
+            return self.search(rt.right, key)
 
-    # Calculate total scores
-    def total(self, root):
-        if root is None:
+    # Calculate total
+    def total(self, rt):
+        if rt is None:
             return 0
 
-        return (root.score +
-                self.total(root.left) +
-                self.total(root.right))
+        return (rt.data + self.total(rt.left)
+                + self.total(rt.right))
 
     # Calculate average
     def average(self):
@@ -97,33 +95,39 @@ class BST:
 # Create BST
 b1 = BST()
 
-# Insert examination scores
-scores = [45, 78, 32, 89, 56, 92,
-          67, 34, 85, 73, 61, 98]
+# Insert scores
+b1.insert(Node(45))
+b1.insert(Node(78))
+b1.insert(Node(32))
+b1.insert(Node(89))
+b1.insert(Node(56))
+b1.insert(Node(92))
+b1.insert(Node(67))
+b1.insert(Node(34))
+b1.insert(Node(85))
+b1.insert(Node(73))
+b1.insert(Node(61))
+b1.insert(Node(98))
 
-for score in scores:
-    b1.insertnode(score)
-
-# Display scores in ascending order
+# Display scores
 print("Scores in ascending order:")
 b1.inorder(b1.root)
 print()
 
-# Find lowest and highest scores
+# Find lowest and highest
 print("Lowest score:", b1.findmin())
 print("Highest score:", b1.findmax())
 
-# Count students scoring above 50
+# Count above 50
 print("Students scoring above 50:",
       b1.countabove50(b1.root))
 
-# Search for a particular score
+# Search score
 key = 78
-
 if b1.search(b1.root, key):
-    print("Score", key, "found in BST")
+    print("Score found in BST")
 else:
-    print("Score", key, "not found in BST")
+    print("Score not found in BST")
 
-# Find average score
+# Find average
 print("Average score:", round(b1.average(), 2))
